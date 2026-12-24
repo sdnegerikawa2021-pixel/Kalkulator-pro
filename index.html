@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Pro</title>
+<style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { margin:0; min-height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); padding:20px; }
+  .calculator { background:rgba(20,20,30,.97); padding:22px; border-radius:28px; width:420px; max-width:100%; box-shadow:0 20px 40px rgba(0,0,0,.5); }
+  #history { color:#888; font-size:15px; text-align:right; height:22px; overflow:hidden; white-space:nowrap; }
+  #display { width:100%; background:transparent; border:none; color:white; font-size:44px; text-align:right; padding:5px 0 15px; outline:none; }
+  .memory { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:10px; }
+  .memory button { height:36px; font-size:14px; background:transparent; color:#aaa; border-radius:10px; }
+  .memory button:hover { background:#2d2d3d; color:white; }
+  .buttons { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  button { height:56px; font-size:19px; border:none; border-radius:16px; cursor:pointer; background:#2d2d3d; color:white; transition:.15s; }
+  button:hover { background:#3d3d52; transform:translateY(-2px); }
+  button:active { transform:scale(.95); }
+  .sci { background:#1e1e2a; color:#8be9fd; font-size:16px; }
+  .operator { background:#ff9500; font-size:24px; }
+  .equal { background:#34c759; font-size:24px; }
+  .clear { background:#ff3b30; }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div id="history"></div>
+  <input id="display" readonly value="0">
+  
+  <div class="memory">
+    <button onclick="mem('mc')">MC</button>
+    <button onclick="mem('mr')">MR</button>
+    <button onclick="mem('m+')">M+</button>
+    <button onclick="mem('m-')">M-</button>
+    <button onclick="mem('ms')">MS</button>
+    <button id="degBtn" onclick="toggleDeg()">DEG</button>
+  </div>
+
+  <div class="buttons">
+    <button class="sci" onclick="append('Math.PI')">π</button>
+    <button class="sci" onclick="append('Math.E')">e</button>
+    <button class="clear" onclick="clearAll()">C</button>
+    <button onclick="deleteLast()">⌫</button>
+    <button class="operator" onclick="append('/')">÷</button>
+
+    <button class="sci" onclick="func('sin')">sin</button>
+    <button class="sci" onclick="func('cos')">cos</button>
+    <button class="sci" onclick="func('tan')">tan</button>
+    <button class="sci" onclick="append('(')">(</button>
+    <button class="sci" onclick="append(')')">)</button>
+
+    <button class="sci" onclick="func('log')">log</button>
+    <button class="sci" onclick="func('ln')">ln</button>
+    <button class="sci" onclick="func('sqrt')">√x</button>
+    <button class="sci" onclick="append('**')">xʸ</button>
+    <button class="operator" onclick="append('*')">×</button>
+
+    <button class="sci" onclick="func('sq')">x²</button>
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="operator" onclick="append('-')">-</button>
+
+    <button class="sci" onclick="func('inv')">1/x</button>
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="operator" onclick="append('+')">+</button>
+
+    <button class="sci" onclick="func('fact')">n!</button>
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button class="sci" onclick="append('%')">%</button>
+
+    <button class="sci" onclick="toggleSign()">+/-</button>
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="clearEntry()">CE</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+let display=document.getElementById('display');
+let history=document.getElementById('history');
+let justCalculated=false, memory=0, isDeg=true;
+
+function append(v){
+  const isOp=['+','-','*','/','%','**',')'].includes(v);
+  if(justCalculated && !isOp){ display.value=''; history.textContent=''; }
+  justCalculated=false;
+  if(display.value==='0' && !isOp && v!=='.') display.value=v;
+  else if(display.value==='Error') display.value=v;
+  else display.value+=v;
+}
+function clearAll(){ display.value='0'; history.textContent=''; justCalculated=false; }
+function clearEntry(){ display.value=display.value.replace(/[\d.]+$/,'')||'0'; }
+function deleteLast(){ if(justCalculated) return clearAll(); display.value=display.value.slice(0,-1)||'0'; }
+function toggleSign(){ display.value = display.value.startsWith('-') ? display.value.slice(1) : '-'+display.value; }
+function toggleDeg(){ isDeg=!isDeg; document.getElementById('degBtn').textContent=isDeg?'DEG':'RAD'; }
+
+function getValue(){ return eval(display.value); }
+function setResult(label, result){
+  history.textContent=label;
+  display.value=Math.round(result*1e10)/1e10;
+  justCalculated=true;
+}
+function func(type){
+  try{
+    let x=getValue(), r, label;
+    let rad = isDeg ? x*Math.PI/180 : x;
+    if(type==='sin'){ r=Math.sin(rad); label=`sin(${x}) =`; }
+    if(type==='cos'){ r=Math.cos(rad); label=`cos(${x}) =`; }
+    if(type==='tan'){ r=Math.tan(rad); label=`tan(${x}) =`; }
+    if(type==='log'){ r=Math.log10(x); label=`log(${x}) =`; }
+    if(type==='ln'){ r=Math.log(x); label=`ln(${x}) =`; }
+    if(type==='sqrt'){ r=Math.sqrt(x); label=`√(${x}) =`; }
+    if(type==='sq'){ r=x*x; label=`(${x})² =`; }
+    if(type==='inv'){ r=1/x; label=`1/(${x}) =`; }
+    if(type==='fact'){ r=1; for(let i=2;i<=x;i++) r*=i; label=`${x}! =`; }
+    setResult(label,r);
+  }catch{ display.value='Error'; justCalculated=true; }
+}
+function mem(type){
+  try{
+    let x=getValue();
+    if(type==='mc') memory=0;
+    if(type==='mr'){ display.value=memory; justCalculated=true; }
+    if(type==='m+') memory+=x;
+    if(type==='m-') memory-=x;
+    if(type==='ms') memory=x;
+    history.textContent = memory!==0 ? `M = ${memory}` : '';
+  }catch{}
+}
+function calculate(){
+  try{
+    let exp=display.value;
+    let result=eval(exp);
+    history.textContent=exp.replace(/Math\.PI/g,'π').replace(/Math\.E/g,'e').replace(/\*\*/g,'^').replace(/\*/g,'×').replace(/\//g,'÷')+' =';
+    display.value=Math.round(result*1e10)/1e10;
+    justCalculated=true;
+  }catch{ display.value='Error'; justCalculated=true; }
+}
+document.addEventListener('keydown',e=>{
+  if(/[0-9.+\-*/%()]/.test(e.key)) append(e.key);
+  else if(e.key==='Enter'||e.key==='=') calculate();
+  else if(e.key==='Backspace') deleteLast();
+  else if(e.key==='Escape') clearAll();
+});
+  {
+  "name": "Kalkulator Pro",
+  "short_name": "Kalkulator",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14141e",
+  "theme_color": "#14141e",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
+</script>
+</body>
+</html>
