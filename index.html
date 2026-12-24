@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14141e">
+<link rel="icon" href="icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalkulator Pro</title>
@@ -149,17 +152,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace') deleteLast();
   else if(e.key==='Escape') clearAll();
 });
-  {
-  "name": "Kalkulator Pro",
-  "short_name": "Kalkulator",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#14141e",
-  "theme_color": "#14141e",
-  "icons": [
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ]
+ </script>
+   <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
 }
 </script>
 </body>
